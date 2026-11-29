@@ -7,8 +7,10 @@
   <meta name="description" content="封鎖された実験室で、4色のボタンを使って60秒を生き延びる。PCブラウザ向けの瞬間判断ゲーム。">
   <title>絶対に押すな！ | DON'T PRESS IT!</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=endings">
-  <script defer src="game.js?v=endings"></script>
+  <link rel="preload" href="assets/fonts/zen-kaku-gothic-new-900.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/chivo-mono-600-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=operator-panel">
+  <script defer src="game.js?v=operator-panel"></script>
 </head>
 <body>
   <div class="shell">
@@ -105,21 +107,31 @@
 
         <div id="console" class="panel console">
           <div class="console-content">
-            <div class="console-head">
-              <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> 指示</p>
-              <p class="critical-alert">警告　生命反応 残り1</p>
-              <p class="level-label" id="level">LV. 1</p>
-            </div>
-            <h1 id="question" class="question" tabindex="-1" aria-live="polite" aria-atomic="true"></h1>
-            <div class="question-clock" aria-hidden="true">
-              <div class="track"><div id="question-progress" class="progress"></div></div>
-              <span id="question-time">4.0</span><span> 秒</span>
+            <div class="instruction-display">
+              <div class="console-head">
+                <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> 指示</p>
+                <p class="critical-alert">警告　生命反応 残り1</p>
+                <p class="level-label" id="level">LV. 1</p>
+              </div>
+              <h1 id="question" class="question" tabindex="-1" aria-live="polite" aria-atomic="true"></h1>
+              <div class="question-clock" aria-hidden="true">
+                <div class="track"><div id="question-progress" class="progress"></div></div>
+                <span id="question-time">4.0</span><span>秒</span>
+              </div>
             </div>
             <div class="answers" id="answers" aria-label="回答ボタン">
-              <button type="button" class="answer" data-slot="0" aria-keyshortcuts="1"><span class="keycap" aria-hidden="true">1</span><span class="answer-name"></span></button>
-              <button type="button" class="answer" data-slot="1" aria-keyshortcuts="2"><span class="keycap" aria-hidden="true">2</span><span class="answer-name"></span></button>
-              <button type="button" class="answer" data-slot="2" aria-keyshortcuts="3"><span class="keycap" aria-hidden="true">3</span><span class="answer-name"></span></button>
-              <button type="button" class="answer" data-slot="3" aria-keyshortcuts="4"><span class="keycap" aria-hidden="true">4</span><span class="answer-name"></span></button>
+              <button type="button" class="answer" data-slot="0" aria-keyshortcuts="1">
+                <span class="keycap" aria-hidden="true">1</span><span class="answer-actuator" aria-hidden="true"></span><span class="answer-name"></span>
+              </button>
+              <button type="button" class="answer" data-slot="1" aria-keyshortcuts="2">
+                <span class="keycap" aria-hidden="true">2</span><span class="answer-actuator" aria-hidden="true"></span><span class="answer-name"></span>
+              </button>
+              <button type="button" class="answer" data-slot="2" aria-keyshortcuts="3">
+                <span class="keycap" aria-hidden="true">3</span><span class="answer-actuator" aria-hidden="true"></span><span class="answer-name"></span>
+              </button>
+              <button type="button" class="answer" data-slot="3" aria-keyshortcuts="4">
+                <span class="keycap" aria-hidden="true">4</span><span class="answer-actuator" aria-hidden="true"></span><span class="answer-name"></span>
+              </button>
             </div>
             <p id="feedback" class="feedback" role="status" aria-atomic="true"></p>
           </div>

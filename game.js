@@ -173,7 +173,7 @@ class Round {
       if (this.lives === 0) this.endReason = 'lives';
     }
 
-    this.outcome = { correct, timedOut, bonus, at: now, nextAt: now + FEEDBACK_MS };
+    this.outcome = { correct, timedOut, bonus, color, at: now, nextAt: now + FEEDBACK_MS };
   }
 
   get accuracy() {
@@ -332,7 +332,10 @@ function mountGame() {
     lifeDisplay.setAttribute('aria-label', `生命反応 ${round.lives} / ${STARTING_LIVES}`);
     play.classList.toggle('critical', round.lives === 1);
     hearts.forEach((heart, index) => heart.classList.toggle('spent', index >= round.lives));
-    answerButtons.forEach((button) => button.setAttribute('aria-disabled', String(Boolean(renderedOutcome))));
+    for (const button of answerButtons) {
+      button.setAttribute('aria-disabled', String(Boolean(renderedOutcome)));
+      button.classList.toggle('engaged', renderedOutcome?.color === button.dataset.color);
+    }
     consolePanel.classList.remove('good', 'bad');
     feedback.className = 'feedback';
     if (!renderedOutcome) {
