@@ -200,6 +200,12 @@ function writeSetting(key, value) {
 function mountGame() {
   const byId = (id) => document.getElementById(id);
   const title = byId('title-screen');
+  const intro = byId('intro-screen');
+  const scenes = Array.from(intro.querySelectorAll('[data-scene]'));
+  const introPrev = byId('intro-prev');
+  const introNext = byId('intro-next');
+  const introSkip = byId('intro-skip');
+  const introProgress = byId('intro-progress');
   const play = byId('play-screen');
   const result = byId('result-screen');
   const start = byId('start');
@@ -228,6 +234,7 @@ function mountGame() {
   let frame;
   let renderedQuestion;
   let renderedOutcome;
+  let sceneIndex = 0;
 
   const hearts = Array.from({ length: STARTING_LIVES }, () => {
     const heart = document.createElement('span');
@@ -244,9 +251,20 @@ function mountGame() {
   }
 
   function showScreen(screen, focusTarget) {
-    for (const panel of [title, play, result]) panel.hidden = panel !== screen;
+    for (const panel of [title, intro, play, result]) panel.hidden = panel !== screen;
     window.scrollTo(0, 0);
     focusTarget.focus({ preventScroll: true });
+  }
+
+  function showScene(index) {
+    sceneIndex = index;
+    scenes.forEach((scene, position) => { scene.hidden = position !== sceneIndex; });
+    introPrev.disabled = sceneIndex === 0;
+    setText(introNext, sceneIndex === scenes.length - 1 ? 'テスト開始' : '次へ');
+    const count = String(scenes.length).padStart(2, '0');
+    const number = String(sceneIndex + 1).padStart(2, '0');
+    setText(introProgress, `${number} / ${count}`);
+    showScreen(intro, scenes[sceneIndex].querySelector('h2'));
   }
 
   function unlockAudio() {
@@ -307,7 +325,8 @@ function mountGame() {
     renderedOutcome = round.outcome;
     setText(score, round.score);
     setText(combo, round.combo);
-    lifeDisplay.setAttribute('aria-label', `ライフ ${round.lives} / ${STARTING_LIVES}`);
+    lifeDisplay.setAttribute('aria-label', `生命反応 ${round.lives} / ${STARTING_LIVES}`);
+    play.classList.toggle('critical', round.lives === 1);
     hearts.forEach((heart, index) => heart.classList.toggle('spent', index >= round.lives));
     answerButtons.forEach((button) => button.setAttribute('aria-disabled', String(Boolean(renderedOutcome))));
     consolePanel.classList.remove('good', 'bad');
@@ -321,8 +340,8 @@ function mountGame() {
     const status = correct ? 'good' : 'bad';
     consolePanel.classList.add(status);
     feedback.classList.add(status);
-    let message = '不正解 −1 ライフ';
-    if (timedOut) message = '時間切れ −1 ライフ';
+    let message = '不正解 ／ 生命反応 −1';
+    if (timedOut) message = '時間切れ ／ 生命反応 −1';
     if (correct) message = bonus ? '正解 +10 PT ／ コンボ +5 PT' : '正解 +10 PT';
     setText(feedback, message);
     playSound(correct);
@@ -344,11 +363,15 @@ function mountGame() {
     setText(byId('result-accuracy'), `${round.accuracy}%`);
     setText(byId('result-combo'), round.maxCombo);
     setText(byId('rank'), rankFor(round.score));
-    let message = '60秒経過';
-    if (round.endReason === 'lives') message = round.outcome.timedOut ? '時間切れでライフがなくなった' : '不正解でライフがなくなった';
+    const survived = round.endReason === 'time';
+    let message = '生存確認。60秒経過、出口ロック解除。';
+    if (!survived) {
+      message = round.outcome.timedOut ? '生命反応消失。時間切れ。' : '生命反応消失。誤入力。';
+    }
     setText(byId('end-reason'), message);
     byId('new-record').hidden = !newRecord;
-    result.classList.toggle('bad', round.endReason === 'lives');
+    result.classList.toggle('bad', !survived);
+    result.classList.toggle('survived', survived);
     showScreen(result, byId('result-heading'));
   }
 
@@ -381,7 +404,13 @@ function mountGame() {
     update(now);
   }
 
-  start.addEventListener('click', beginRound);
+  start.addEventListener('click', () => showScene(0));
+  introPrev.addEventListener('click', () => showScene(sceneIndex - 1));
+  introNext.addEventListener('click', () => {
+    if (sceneIndex === scenes.length - 1) beginRound();
+    else showScene(sceneIndex + 1);
+  });
+  introSkip.addEventListener('click', beginRound);
   byId('retry').addEventListener('click', beginRound);
   byId('back').addEventListener('click', () => showScreen(title, start));
   answers.addEventListener('click', (event) => {
@@ -389,13 +418,22 @@ function mountGame() {
     if (button) submit(Number(button.dataset.slot));
   });
   document.addEventListener('keydown', (event) => {
-    if (!round || round.endReason || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const playing = round && !round.endReason;
+    if (event.repeat && (event.key === 'Enter' || event.key === ' ') && (playing || !intro.hidden)) {
+      event.preventDefault();
+      return;
+    }
+    if (!intro.hidden && event.key === 'Escape') {
+      event.preventDefault();
+      showScreen(title, start);
+      return;
+    }
+    if (!playing) return;
     const slot = ['1', '2', '3', '4'].indexOf(event.key);
     if (slot >= 0) {
       event.preventDefault();
       if (!event.repeat) submit(slot);
-    } else if (event.repeat && (event.key === 'Enter' || event.key === ' ')) {
-      event.preventDefault();
     }
   });
   sound.addEventListener('click', () => {

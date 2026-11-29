@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0a12">
-  <meta name="description" content="指示を読み、4色のボタンから正解を選ぶ。60秒の瞬間判断ゲーム。">
+  <meta name="theme-color" content="#110d0f">
+  <meta name="description" content="封鎖された実験室で、4色のボタンを使って60秒を生き延びる。PCブラウザ向けの瞬間判断ゲーム。">
   <title>絶対に押すな！ | DON'T PRESS IT!</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
@@ -24,40 +24,67 @@
     </header>
 
     <main>
-      <section id="title-screen" class="title-grid" aria-labelledby="game-title">
+      <section id="title-screen" class="title-screen" aria-labelledby="game-title">
         <div class="panel hero">
+          <picture class="hero-art">
+            <img src="assets/awakening.webp" alt="" width="1536" height="1024" fetchpriority="high">
+          </picture>
           <div class="hero-copy">
-            <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> 瞬間判断ゲーム</p>
+            <p class="eyebrow warning-label"><span class="status-dot" aria-hidden="true"></span> 実験区画封鎖中</p>
             <h1 id="game-title">絶対に<br>押すな<span>！</span></h1>
             <p class="tagline">あなたは指示を信じられるか？</p>
             <button type="button" id="start" class="primary-button">
-              <span class="play-icon" aria-hidden="true"></span> START
+              START
             </button>
-          </div>
-          <div class="switch-visual" aria-hidden="true">
-            <div class="switch-ring switch-ring-outer"></div>
-            <div class="switch-ring switch-ring-inner"></div>
-            <div class="switch-base">
-              <div class="switch-cap"><span>!</span></div>
-            </div>
           </div>
           <div class="hazard-stripe" aria-hidden="true"></div>
         </div>
 
-        <aside class="title-side">
-          <div class="panel record-card">
-            <h2 class="eyebrow"><span class="diamond" aria-hidden="true"></span> ハイスコア</h2>
-            <p class="record-value"><span id="title-high-score">0</span><span class="unit">PT</span></p>
+        <dl class="title-data">
+          <div class="panel"><dt>生存条件</dt><dd><strong>60</strong><span class="unit">秒</span></dd><dd class="title-detail">指示に応答し続け、扉が開くまで耐える。</dd></div>
+          <div class="panel"><dt>初期生命反応</dt><dd class="title-hearts" aria-label="3つ"><span aria-hidden="true">♥ ♥ ♥</span></dd><dd class="title-detail">ミス・時間切れで1つ失う。ゼロで終了。</dd></div>
+          <div class="panel"><dt>ハイスコア</dt><dd><strong id="title-high-score">0</strong><span class="unit">PT</span></dd><dd class="title-detail">正解で10点。3連続正解ごとに5点追加。</dd></div>
+        </dl>
+      </section>
+
+      <section id="intro-screen" class="opening" aria-labelledby="intro-label" hidden>
+        <div class="opening-header">
+          <p class="eyebrow warning-label" id="intro-label"><span class="status-dot" aria-hidden="true"></span> オープニング</p>
+          <p id="intro-progress" class="opening-progress" aria-live="polite">01 / 03</p>
+        </div>
+
+        <div class="panel opening-stage">
+          <div class="scene" data-scene>
+            <div class="scene-copy">
+              <h2 tabindex="-1">目を覚ませ、<br>被験者。</h2>
+              <p>意識が戻ると、そこは地下の実験室だった。警報灯の下に、見慣れない操作卓。背後のスピーカーから、声がする。</p>
+            </div>
+            <img src="assets/awakening.webp" alt="赤い警報灯が照らす地下室で、灰色の服を着た被験者が操作卓に座っている。" width="1536" height="1024">
           </div>
-          <div class="panel rules-card">
-            <h2>遊び方</h2>
-            <ul class="rules">
-              <li><span>60秒</span> 指示どおりにボタンを押す</li>
-              <li><span>♥ 3</span> ミス・時間切れでライフ −1</li>
-              <li><span>+5 PT</span> 3問連続正解でボーナス</li>
-            </ul>
+          <div class="scene" data-scene hidden>
+            <div class="scene-copy">
+              <h2 tabindex="-1">生き延びろ。<br><em>60秒だけ。</em></h2>
+              <p>「60秒間、指示に従え。生命反応が残っていれば、出口のロックは解除される」</p>
+            </div>
+            <img src="assets/sealed-exit.webp" alt="赤い警報灯に囲まれた分厚い鋼鉄の扉は、固く閉ざされている。" width="1536" height="1024">
           </div>
-        </aside>
+          <div class="scene" data-scene hidden>
+            <div class="scene-copy">
+              <h2 tabindex="-1">3度目で、<br><em>命が尽きる。</em></h2>
+              <p>「誤入力か時間切れで、生命反応を1つ失う。『何も押すな』と表示されたら、時間いっぱい待て」</p>
+            </div>
+            <img src="assets/control-panel.webp" alt="赤・青・緑・黄色のボタンと3つの赤いランプ。被験者の手が操作卓の手前で止まっている。" width="1536" height="1024">
+          </div>
+          <div class="hazard-stripe" aria-hidden="true"></div>
+        </div>
+
+        <div class="opening-actions">
+          <button type="button" id="intro-skip" class="text-button">オープニングを飛ばす</button>
+          <div class="opening-navigation">
+            <button type="button" id="intro-prev" class="secondary-button" disabled>前へ</button>
+            <button type="button" id="intro-next" class="primary-button">次へ</button>
+          </div>
+        </div>
       </section>
 
       <section id="play-screen" class="play-screen" aria-label="プレイ画面" hidden>
@@ -68,8 +95,8 @@
           <div class="panel hud-card">
             <dt>スコア</dt><dd><span id="score">0</span><span class="unit">PT</span></dd>
           </div>
-          <div class="panel hud-card">
-            <dt>ライフ</dt><dd id="lives" class="lives" aria-label="ライフ 3 / 3"></dd>
+          <div class="panel hud-card life-card">
+            <dt>生命反応</dt><dd id="lives" class="lives" aria-label="生命反応 3 / 3"></dd>
           </div>
           <div class="panel hud-card">
             <dt>コンボ</dt><dd><span id="combo">0</span><span class="unit">連続</span></dd>
@@ -80,6 +107,7 @@
           <div class="console-content">
             <div class="console-head">
               <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> 指示</p>
+              <p class="critical-alert">警告　生命反応 残り1</p>
               <p class="level-label" id="level">LV. 1</p>
             </div>
             <h1 id="question" class="question" tabindex="-1" aria-live="polite" aria-atomic="true"></h1>
@@ -102,9 +130,9 @@
       <section id="result-screen" class="panel result" aria-labelledby="result-heading" hidden>
         <div class="result-banner">
           <div>
-            <h1 id="result-heading" class="eyebrow" tabindex="-1">結果</h1>
-            <p class="result-score"><span id="result-score">0</span><span class="unit">PT</span></p>
+            <h1 id="result-heading" class="eyebrow" tabindex="-1">試験結果</h1>
             <p id="end-reason" class="end-reason"></p>
+            <p class="result-score"><span id="result-score">0</span><span class="unit">PT</span></p>
           </div>
           <div class="rank-box"><span class="eyebrow">ランク</span><strong id="rank">D</strong></div>
         </div>
@@ -116,7 +144,7 @@
         </dl>
         <p id="new-record" class="new-record" hidden>ハイスコア更新！</p>
         <div class="result-actions">
-          <button type="button" id="retry" class="primary-button"><span class="play-icon" aria-hidden="true"></span> RETRY</button>
+          <button type="button" id="retry" class="primary-button">RETRY</button>
           <button type="button" id="back" class="secondary-button">タイトルへ戻る</button>
         </div>
       </section>
@@ -124,7 +152,7 @@
 
     <footer class="controls-note">
       <span class="keyboard-icon" aria-hidden="true"></span>
-      <span>PCは <kbd>1</kbd>–<kbd>4</kbd> キー、スマホはタップで回答</span>
+      <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> キー、またはマウスで回答</span>
     </footer>
   </div>
 </body>
