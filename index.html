@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0a12">
+  <meta name="description" content="指示を読み、4色のボタンから正解を選ぶ。60秒の瞬間判断ゲーム。">
+  <title>絶対に押すな！ | DON'T PRESS IT!</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="wordmark">
+        <span class="warning-icon" aria-hidden="true">!</span>
+        <span>DON'T PRESS IT<span class="brand-accent">!</span></span>
+      </div>
+      <button type="button" id="sound" class="sound-button" aria-label="効果音" aria-pressed="false" hidden>
+        <span class="sound-icon" aria-hidden="true"></span>
+        効果音 <span id="sound-state" aria-hidden="true">OFF</span>
+      </button>
+    </header>
+
+    <main>
+      <section id="title-screen" class="title-grid" aria-labelledby="game-title">
+        <div class="panel hero">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> 瞬間判断ゲーム</p>
+            <h1 id="game-title">絶対に<br>押すな<span>！</span></h1>
+            <p class="tagline">あなたは指示を信じられるか？</p>
+            <button type="button" id="start" class="primary-button">
+              <span class="play-icon" aria-hidden="true"></span> START
+            </button>
+          </div>
+          <div class="switch-visual" aria-hidden="true">
+            <div class="switch-ring switch-ring-outer"></div>
+            <div class="switch-ring switch-ring-inner"></div>
+            <div class="switch-base">
+              <div class="switch-cap"><span>!</span></div>
+            </div>
+          </div>
+          <div class="hazard-stripe" aria-hidden="true"></div>
+        </div>
+
+        <aside class="title-side">
+          <div class="panel record-card">
+            <h2 class="eyebrow"><span class="diamond" aria-hidden="true"></span> ハイスコア</h2>
+            <p class="record-value"><span id="title-high-score">0</span><span class="unit">PT</span></p>
+          </div>
+          <div class="panel rules-card">
+            <h2>遊び方</h2>
+            <ul class="rules">
+              <li><span>60秒</span> 指示どおりにボタンを押す</li>
+              <li><span>♥ 3</span> ミス・時間切れでライフ −1</li>
+              <li><span>+5 PT</span> 3問連続正解でボーナス</li>
+            </ul>
+          </div>
+        </aside>
+      </section>
+
+      <section id="play-screen" class="play-screen" aria-label="プレイ画面" hidden>
+        <dl class="hud">
+          <div class="panel hud-card time-card" id="time-card">
+            <dt>残り時間</dt><dd><span id="round-time">60</span><span class="unit">秒</span></dd>
+          </div>
+          <div class="panel hud-card">
+            <dt>スコア</dt><dd><span id="score">0</span><span class="unit">PT</span></dd>
+          </div>
+          <div class="panel hud-card">
+            <dt>ライフ</dt><dd id="lives" class="lives" aria-label="ライフ 3 / 3"></dd>
+          </div>
+          <div class="panel hud-card">
+            <dt>コンボ</dt><dd><span id="combo">0</span><span class="unit">連続</span></dd>
+          </div>
+        </dl>
+
+        <div id="console" class="panel console">
+          <div class="console-content">
+            <div class="console-head">
+              <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> 指示</p>
+              <p class="level-label" id="level">LV. 1</p>
+            </div>
+            <h1 id="question" class="question" tabindex="-1" aria-live="polite" aria-atomic="true"></h1>
+            <div class="question-clock" aria-hidden="true">
+              <div class="track"><div id="question-progress" class="progress"></div></div>
+              <span id="question-time">4.0</span><span> 秒</span>
+            </div>
+            <div class="answers" id="answers" aria-label="回答ボタン">
+              <button type="button" class="answer" data-slot="0" aria-keyshortcuts="1"><span class="keycap" aria-hidden="true">1</span><span class="answer-name"></span></button>
+              <button type="button" class="answer" data-slot="1" aria-keyshortcuts="2"><span class="keycap" aria-hidden="true">2</span><span class="answer-name"></span></button>
+              <button type="button" class="answer" data-slot="2" aria-keyshortcuts="3"><span class="keycap" aria-hidden="true">3</span><span class="answer-name"></span></button>
+              <button type="button" class="answer" data-slot="3" aria-keyshortcuts="4"><span class="keycap" aria-hidden="true">4</span><span class="answer-name"></span></button>
+            </div>
+            <p id="feedback" class="feedback" role="status" aria-atomic="true"></p>
+          </div>
+          <div class="hazard-stripe" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <section id="result-screen" class="panel result" aria-labelledby="result-heading" hidden>
+        <div class="result-banner">
+          <div>
+            <h1 id="result-heading" class="eyebrow" tabindex="-1">結果</h1>
+            <p class="result-score"><span id="result-score">0</span><span class="unit">PT</span></p>
+            <p id="end-reason" class="end-reason"></p>
+          </div>
+          <div class="rank-box"><span class="eyebrow">ランク</span><strong id="rank">D</strong></div>
+        </div>
+        <dl class="result-stats">
+          <div><dt>ハイスコア</dt><dd><span id="result-high-score">0</span><span class="unit">PT</span></dd></div>
+          <div><dt>正解数</dt><dd id="result-correct">0</dd></div>
+          <div><dt>正答率</dt><dd id="result-accuracy">0%</dd></div>
+          <div><dt>最大コンボ</dt><dd id="result-combo">0</dd></div>
+        </dl>
+        <p id="new-record" class="new-record" hidden>ハイスコア更新！</p>
+        <div class="result-actions">
+          <button type="button" id="retry" class="primary-button"><span class="play-icon" aria-hidden="true"></span> RETRY</button>
+          <button type="button" id="back" class="secondary-button">タイトルへ戻る</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="controls-note">
+      <span class="keyboard-icon" aria-hidden="true"></span>
+      <span>PCは <kbd>1</kbd>–<kbd>4</kbd> キー、スマホはタップで回答</span>
+    </footer>
+  </div>
+</body>
+</html>
