@@ -207,7 +207,11 @@ function mountGame() {
   const introSkip = byId('intro-skip');
   const introProgress = byId('intro-progress');
   const play = byId('play-screen');
+  const ending = byId('ending-screen');
+  const survivedEnding = ending.querySelector('[data-ending="survived"]');
+  const lostEnding = ending.querySelector('[data-ending="lost"]');
   const result = byId('result-screen');
+  const resultHeading = byId('result-heading');
   const start = byId('start');
   const question = byId('question');
   const consolePanel = byId('console');
@@ -251,7 +255,7 @@ function mountGame() {
   }
 
   function showScreen(screen, focusTarget) {
-    for (const panel of [title, intro, play, result]) panel.hidden = panel !== screen;
+    for (const panel of [title, intro, play, ending, result]) panel.hidden = panel !== screen;
     window.scrollTo(0, 0);
     focusTarget.focus({ preventScroll: true });
   }
@@ -370,9 +374,14 @@ function mountGame() {
     }
     setText(byId('end-reason'), message);
     byId('new-record').hidden = !newRecord;
-    result.classList.toggle('bad', !survived);
-    result.classList.toggle('survived', survived);
-    showScreen(result, byId('result-heading'));
+    for (const screen of [ending, result]) {
+      screen.classList.toggle('bad', !survived);
+      screen.classList.toggle('survived', survived);
+    }
+    survivedEnding.hidden = !survived;
+    lostEnding.hidden = survived;
+    const story = survived ? survivedEnding : lostEnding;
+    showScreen(ending, story.querySelector('h2'));
   }
 
   function update(now) {
@@ -411,6 +420,7 @@ function mountGame() {
     else showScene(sceneIndex + 1);
   });
   introSkip.addEventListener('click', beginRound);
+  byId('show-result').addEventListener('click', () => showScreen(result, resultHeading));
   byId('retry').addEventListener('click', beginRound);
   byId('back').addEventListener('click', () => showScreen(title, start));
   answers.addEventListener('click', (event) => {
@@ -420,7 +430,8 @@ function mountGame() {
   document.addEventListener('keydown', (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const playing = round && !round.endReason;
-    if (event.repeat && (event.key === 'Enter' || event.key === ' ') && (playing || !intro.hidden)) {
+    const showingStory = !intro.hidden || !ending.hidden;
+    if (event.repeat && (event.key === 'Enter' || event.key === ' ') && (playing || showingStory)) {
       event.preventDefault();
       return;
     }

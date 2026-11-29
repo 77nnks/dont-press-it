@@ -277,6 +277,37 @@ main { padding-top: clamp(25px, 4.7vh, 49px); }
 
 .opening-actions { margin-top: 17px; }
 .opening-navigation .secondary-button { min-width: 108px; min-height: 55px; }
+
+.ending { --ending-accent: var(--red); --ending-status-bg: #3d1b23; }
+.ending.survived { --ending-accent: var(--green); --ending-status-bg: #25362b; }
+.ending-stage { border-top: 2px solid var(--ending-accent); }
+.ending .scene h2 em { color: var(--ending-accent); }
+
+.scene .ending-status {
+  width: fit-content;
+  padding: .43em .7em;
+  border: 1px solid var(--ending-accent);
+  border-radius: 4px;
+  color: var(--ending-accent);
+  background: var(--ending-status-bg);
+  font-size: .875rem;
+  font-weight: 850;
+}
+
+.ending-stage::after {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  content: "";
+  background: #110c10;
+  opacity: 0;
+  pointer-events: none;
+  animation: ending-reveal .52s ease-out both;
+}
+
+@keyframes ending-reveal { from { opacity: 1; } to { opacity: 0; } }
+.ending-actions { display: flex; justify-content: flex-end; margin-top: 17px; }
+
 .text-button {
   min-height: 44px;
   padding: 5px 2px;
@@ -429,7 +460,7 @@ kbd {
 .feedback.good { color: var(--green); }
 .feedback.bad { color: #ff9a9f; }
 
-.console::after, .result::after {
+.console::after {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -441,8 +472,8 @@ kbd {
 }
 
 .console.good { --flash: #65f4aa8c; }
-.console.bad, .result.bad { --flash: #ff485bba; animation: shake .23s ease-out; }
-.console.good::after, .console.bad::after, .result.bad::after { animation: response .32s ease-out; }
+.console.bad { --flash: #ff485bba; animation: shake .23s ease-out; }
+.console.good::after, .console.bad::after { animation: response .32s ease-out; }
 @keyframes response { from { opacity: .8; } to { opacity: 0; } }
 @keyframes shake { 20%, 60% { transform: translateX(-3px); } 40%, 80% { transform: translateX(3px); } }
 
@@ -452,7 +483,23 @@ kbd {
   padding: clamp(24px, 5vw, 55px);
   background: radial-gradient(ellipse at 93% 0%, var(--result-glow), transparent 65%), var(--surface);
   border-top: 2px solid var(--result-accent);
+  animation: result-reveal .42s ease-out both;
 }
+
+.result::after {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 17%;
+  content: "";
+  border-bottom: 1px solid var(--result-accent);
+  background: linear-gradient(0deg, var(--result-glow), transparent);
+  opacity: 0;
+  pointer-events: none;
+  animation: result-scan .48s ease-out both;
+}
+
+@keyframes result-reveal { from { opacity: .35; transform: translateY(7px); } }
+@keyframes result-scan { from { top: -17%; opacity: .5; } to { top: 100%; opacity: 0; } }
 
 .result.bad { --result-accent: var(--red); --result-glow: #48222b; }
 .result.survived { --result-accent: var(--green); --result-glow: #213c31; }

@@ -7,8 +7,8 @@
   <meta name="description" content="封鎖された実験室で、4色のボタンを使って60秒を生き延びる。PCブラウザ向けの瞬間判断ゲーム。">
   <title>絶対に押すな！ | DON'T PRESS IT!</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="game.js"></script>
+  <link rel="stylesheet" href="style.css?v=endings">
+  <script defer src="game.js?v=endings"></script>
 </head>
 <body>
   <div class="shell">
@@ -124,6 +124,31 @@
             <p id="feedback" class="feedback" role="status" aria-atomic="true"></p>
           </div>
           <div class="hazard-stripe" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <section id="ending-screen" class="opening ending" aria-label="エンディング" hidden>
+        <div class="panel opening-stage ending-stage">
+          <div class="scene" data-ending="survived" hidden>
+            <div class="scene-copy">
+              <p class="eyebrow ending-status"><span class="status-dot" aria-hidden="true"></span> 生還</p>
+              <h2 tabindex="-1">出口が、<br><em>開いた。</em></h2>
+              <p>ロックが外れ、床に白い光が落ちる。あなたは操作卓から手を離し、開いた扉の向こうへ踏み出した。</p>
+            </div>
+            <img src="assets/ending-survived.webp" alt="開いた鋼鉄の扉から白い光が差し込み、被験者が出口に向かって歩いている。" width="1536" height="1024" fetchpriority="low" decoding="async">
+          </div>
+          <div class="scene" data-ending="lost" hidden>
+            <div class="scene-copy">
+              <p class="eyebrow ending-status"><span class="status-dot" aria-hidden="true"></span> 生命反応消失</p>
+              <h2 tabindex="-1">最後の光が<br><em>消えた。</em></h2>
+              <p>操作卓のランプがすべて消えた。扉は閉ざされたまま、スピーカーも沈黙した。</p>
+            </div>
+            <img src="assets/ending-lost.webp" alt="3つのランプが消えた操作卓のそばで、被験者の手が動きを止めている。" width="1536" height="1024" fetchpriority="low" decoding="async">
+          </div>
+          <div class="hazard-stripe" aria-hidden="true"></div>
+        </div>
+        <div class="ending-actions">
+          <button type="button" id="show-result" class="primary-button">リザルトへ</button>
         </div>
       </section>
 
